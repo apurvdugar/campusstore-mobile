@@ -1,12 +1,14 @@
 import { useState } from 'react';
-import { Alert, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 
 import CategoryCard from '@/components/CategoryCard';
 import { BottomTabInset } from '@/constants/theme';
 import { categories, type Category } from '@/data/categories';
 
 export default function HomeScreen() {
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
 
   const clearSearch = () => {
@@ -14,8 +16,10 @@ export default function HomeScreen() {
   };
 
   const handleCategoryPress = (category: Category) => {
-    // Navigation arrives in Assignment 3 — for now confirm which card was tapped.
-    Alert.alert('Category selected', `You picked ${category.name}.`);
+    router.push({
+      pathname: '/category/[id]',
+      params: { id: category.id },
+    });
   };
 
   return (

@@ -36,6 +36,29 @@ export type Category = {
 };
 ```
 
+## Assignment 3 — Category Navigation
+
+- Root `src/app/_layout.tsx` is a `Stack`; `(tabs)/_layout.tsx` keeps the native Home/Explore tabs.
+- One dynamic route, `src/app/category/[id].tsx`, serves every category (no per-category files).
+- Home calls `router.push({ pathname: '/category/[id]', params: { id: category.id } })` inside the
+  card's press callback (replacing the A2 alert).
+- The category screen reads `id` with typed `useLocalSearchParams<{ id?: string }>()` and looks it
+  up with `categories.find(item => item.id === id)`.
+- Header title is set with `<Stack.Screen options={{ title: category?.name ?? 'Category' }} />`.
+- A valid category shows its name, ID and a "Products coming next" placeholder.
+- An invalid ID such as `/category/999` shows **Category not found** with a Go Back button.
+- Explore offers shortcuts to a valid category and to `/category/999`.
+
+## Navigation Flow
+
+```text
+Root Stack (app/_layout.tsx)
+├── (tabs)  — native tabs, no Stack header
+│   ├── index    (Home)    ── tap category ──┐
+│   └── explore  (Explore) ── shortcut ──────┤
+└── category/[id]  ◄──────────────────────────┘  (pushed on the root Stack, Back returns)
+```
+
 ## Folder Tree
 
 ```text
@@ -45,7 +68,9 @@ src/
     (tabs)/
       _layout.tsx      # Native tabs (Home, Explore)
       index.tsx        # CampusStore Home
-      explore.tsx      # Explore (static info)
+      explore.tsx      # Explore (info + route shortcuts)
+    category/
+      [id].tsx         # Dynamic category screen
   components/
     CategoryCard.tsx   # Reusable category card
   data/
@@ -68,4 +93,6 @@ Scan the QR code with Expo Go, or press `a` (Android emulator) / `i` (iOS simula
 3. On a small phone the content stays readable and the ScrollView scrolls.
 4. Type `pen` → `✕` appears and `Searching for: pen` is shown; categories are not filtered.
 5. Tap `✕` → input clears and the preview disappears. Typing only spaces shows no preview.
-6. Tap each category card → an alert names the tapped category.
+6. Tap each category card → the category screen opens with that category's title and ID.
+7. Tap Back → returns to Home with the tabs still visible.
+8. Explore → **Unknown Category (/category/999)** → "Category not found" without a crash.
