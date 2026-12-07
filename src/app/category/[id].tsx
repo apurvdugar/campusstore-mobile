@@ -1,33 +1,51 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 
+import ProductCard from '@/components/ProductCard';
 import { categories } from '@/data/categories';
+import { products, type Product } from '@/data/products';
 
 export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const router = useRouter();
 
   const category = categories.find((item) => item.id === id);
+  const categoryProducts = products.filter((product) => product.categoryId === id);
+
+  const handleAddProduct = (product: Product) => {
+    Alert.alert('Cart Coming Soon', `${product.name} (₹${product.price}) — Cart is coming soon!`);
+  };
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['bottom']}>
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
 
       {category ? (
-        <View style={styles.content}>
-          <View style={styles.idPill}>
-            <Text style={styles.idPillText}>Category ID: {category.id}</Text>
+        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+          <View style={styles.summaryBar}>
+            <View style={styles.countPill}>
+              <Text style={styles.countPillText}>
+                {categoryProducts.length === 1
+                  ? '1 item available'
+                  : `${categoryProducts.length} items available`}
+              </Text>
+            </View>
+            <Text style={styles.summaryCaption}>Student Union Pickup</Text>
           </View>
-          <Text style={styles.title}>{category.name}</Text>
-          <View style={styles.placeholderBox}>
-            <Text style={styles.placeholderTitle}>Products coming next</Text>
-            <Text style={styles.placeholderBody}>
-              Items for {category.name} will be listed here soon. Check back after the next
-              catalog update!
-            </Text>
-          </View>
-        </View>
+
+          {categoryProducts.length > 0 ? (
+            <View style={styles.productGrid}>
+              {categoryProducts.map((product) => (
+                <View key={product.id} style={styles.cardSlot}>
+                  <ProductCard product={product} onAdd={handleAddProduct} />
+                </View>
+              ))}
+            </View>
+          ) : (
+            <Text style={styles.noProductsText}>No products in {category.name} yet.</Text>
+          )}
+        </ScrollView>
       ) : (
         <View style={styles.invalidContainer}>
           <Text style={styles.invalidTitle}>Category not found</Text>
@@ -54,11 +72,17 @@ const styles = StyleSheet.create({
     backgroundColor: '#F8FAFC',
   },
   content: {
-    padding: 18,
-    gap: 12,
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 32,
   },
-  idPill: {
-    alignSelf: 'flex-start',
+  summaryBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 14,
+  },
+  countPill: {
     backgroundColor: '#EFF6FF',
     borderWidth: 1,
     borderColor: '#BFDBFE',
@@ -66,33 +90,30 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 999,
   },
-  idPillText: {
+  countPillText: {
     fontSize: 12,
     fontWeight: '700',
     color: '#1E3A8A',
   },
-  title: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: '#0F172A',
+  summaryCaption: {
+    fontSize: 12.5,
+    fontWeight: '500',
+    color: '#64748B',
   },
-  placeholderBox: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    padding: 20,
-    gap: 6,
+  productGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
   },
-  placeholderTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#1E3A8A',
+  cardSlot: {
+    width: '48.5%',
+    marginBottom: 12,
   },
-  placeholderBody: {
+  noProductsText: {
+    marginTop: 24,
     fontSize: 14,
-    lineHeight: 20,
     color: '#475569',
+    textAlign: 'center',
   },
   invalidContainer: {
     flex: 1,

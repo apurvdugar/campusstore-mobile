@@ -49,6 +49,30 @@ export type Category = {
 - An invalid ID such as `/category/999` shows **Category not found** with a Go Back button.
 - Explore offers shortcuts to a valid category and to `/category/999`.
 
+## Assignment 4 — Product Data and Reusable Cards
+
+- `src/data/products.ts` exports the `Product` type and 12 campus products. Every `categoryId`
+  matches a real `Category.id` (Stationery 3, Snacks 3, Study Gear 2, Bottles 2, Hostel 2).
+- `src/components/ProductCard.tsx` takes `product: Product` and `onAdd: (product: Product) => void`
+  and shows the image (with fallback), name (max 2 lines), pack size, `₹` price and an **ADD** button.
+- The category screen uses `products.filter(product => product.categoryId === id)` and renders the
+  matching cards with `ScrollView` + `map` (`key={product.id}`).
+- **ADD** shows a product-specific alert: `<name> (₹<price>) — Cart is coming soon!`.
+  There is no cart state, counter or storage.
+- Price is a `number` in the data; the `₹` symbol is added only in the UI.
+- Unknown category IDs still show "Category not found".
+
+```ts
+export type Product = {
+  id: string;
+  categoryId: string; // refers to Category.id
+  name: string;
+  price: number;
+  quantity: string;
+  image: string;
+};
+```
+
 ## Navigation Flow
 
 ```text
@@ -73,8 +97,10 @@ src/
       [id].tsx         # Dynamic category screen
   components/
     CategoryCard.tsx   # Reusable category card
+    ProductCard.tsx    # Reusable product card with ADD
   data/
     categories.ts      # Category type + campus categories
+    products.ts        # Product type + campus products
 ```
 
 ## Run Locally
@@ -96,3 +122,5 @@ Scan the QR code with Expo Go, or press `a` (Android emulator) / `i` (iOS simula
 6. Tap each category card → the category screen opens with that category's title and ID.
 7. Tap Back → returns to Home with the tabs still visible.
 8. Explore → **Unknown Category (/category/999)** → "Category not found" without a crash.
+9. Open **Stationery & Notes** → only its 3 products appear (no items from other categories).
+10. Tap **ADD** on any product → the alert names that exact product and its price.

@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 
 import { BottomTabInset } from '@/constants/theme';
 import { categories } from '@/data/categories';
+import { products } from '@/data/products';
 
 export default function ExploreScreen() {
   const router = useRouter();
@@ -29,6 +30,10 @@ export default function ExploreScreen() {
             <Text style={styles.statValue}>{categories.length}</Text>
             <Text style={styles.statLabel}>Categories</Text>
           </View>
+          <View style={styles.statCard}>
+            <Text style={styles.statValue}>{products.length}</Text>
+            <Text style={styles.statLabel}>Campus Items</Text>
+          </View>
         </View>
 
         <View style={styles.infoCard}>
@@ -51,7 +56,7 @@ export default function ExploreScreen() {
               }
               style={({ pressed }) => [styles.linkButton, pressed && styles.pressed]}
             >
-              <Text style={styles.linkButtonText}>Stationery &amp; Notes</Text>
+              <Text style={styles.linkButtonText}>Stationery &amp; Notes (3 items)</Text>
               <Text style={styles.chevron}>›</Text>
             </Pressable>
 
