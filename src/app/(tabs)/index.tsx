@@ -1,9 +1,23 @@
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import CategoryCard from '@/components/CategoryCard';
 import { BottomTabInset } from '@/constants/theme';
+import { categories, type Category } from '@/data/categories';
 
 export default function HomeScreen() {
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const clearSearch = () => {
+    setSearchQuery('');
+  };
+
+  const handleCategoryPress = (category: Category) => {
+    // Navigation arrives in Assignment 3 — for now confirm which card was tapped.
+    Alert.alert('Category selected', `You picked ${category.name}.`);
+  };
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       {/* CampusStore Header */}
@@ -27,18 +41,31 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        {/* Search Bar (uncontrolled for now) */}
+        {/* Controlled Search Bar */}
         <View style={styles.searchBox}>
           <Text style={styles.searchIcon}>🔍</Text>
           <TextInput
             style={styles.searchInput}
             placeholder="Search notebooks, snacks, pens, bottles..."
             placeholderTextColor="#64748B"
+            value={searchQuery}
+            onChangeText={setSearchQuery}
             autoCorrect={false}
             autoCapitalize="none"
             returnKeyType="search"
             accessibilityLabel="Search campus essentials"
+            onSubmitEditing={() => Keyboard.dismiss()}
           />
+          {searchQuery.length > 0 && (
+            <Pressable
+              onPress={clearSearch}
+              style={styles.clearButton}
+              accessibilityRole="button"
+              accessibilityLabel="Clear search"
+            >
+              <Text style={styles.clearButtonText}>✕</Text>
+            </Pressable>
+          )}
         </View>
       </View>
 
@@ -49,24 +76,35 @@ export default function HomeScreen() {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
+        {searchQuery.trim().length > 0 && (
+          <View style={styles.searchPreviewPill}>
+            <Text style={styles.searchPreview}>Searching for: {searchQuery}</Text>
+          </View>
+        )}
 
         <View style={styles.categorySection}>
           <View style={styles.sectionHeaderRow}>
             <Text style={styles.sectionTitle}>Shop by Category</Text>
-            <Text style={styles.sectionCount}>Opening soon</Text>
+            <Text style={styles.sectionCount}>{categories.length} aisles</Text>
           </View>
           <Text style={styles.sectionIntro}>
-            Explore stationery, snacks, study gear, bottles, and hostel essentials. Every aisle of
-            the campus store will be listed here so you can check prices and pack sizes before
-            walking to the pickup desk.
+            Explore stationery, snacks, study gear, bottles, and hostel essentials.
           </Text>
+
+          <View style={styles.categoryGrid}>
+            {categories.map((category) => (
+              <View key={category.id} style={styles.categoryWrapper}>
+                <CategoryCard category={category} onPress={handleCategoryPress} />
+              </View>
+            ))}
+          </View>
         </View>
 
         <View style={styles.campusNoticeCard}>
           <Text style={styles.campusNoticeTitle}>Student Union Pickup Desk</Text>
           <Text style={styles.campusNoticeBody}>
-            Open Mon–Sat, 8:30 AM – 8:00 PM. Bring your student ID when collecting items from the
-            desk.
+            Open Mon–Sat, 8:30 AM – 8:00 PM. Browse categories above to check item prices and pack
+            sizes before heading to the desk.
           </Text>
         </View>
       </ScrollView>
@@ -167,6 +205,15 @@ const styles = StyleSheet.create({
     color: '#0F172A',
     paddingVertical: 0,
   },
+  clearButton: {
+    padding: 6,
+    marginLeft: 4,
+  },
+  clearButtonText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#64748B',
+  },
   scrollView: {
     flex: 1,
     backgroundColor: '#F8FAFC',
@@ -178,6 +225,19 @@ const styles = StyleSheet.create({
     paddingTop: 18,
     paddingBottom: BottomTabInset + 40,
     gap: 16,
+  },
+  searchPreviewPill: {
+    backgroundColor: '#EFF6FF',
+    borderWidth: 1,
+    borderColor: '#BFDBFE',
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  searchPreview: {
+    fontSize: 13,
+    color: '#1E3A8A',
+    fontWeight: '600',
   },
   categorySection: {
     gap: 6,
@@ -202,6 +262,16 @@ const styles = StyleSheet.create({
     lineHeight: 19,
     color: '#475569',
     marginBottom: 8,
+  },
+  categoryGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginHorizontal: -5,
+  },
+  categoryWrapper: {
+    width: '33.3333%',
+    paddingHorizontal: 5,
+    marginBottom: 10,
   },
   campusNoticeCard: {
     backgroundColor: '#FFFFFF',
