@@ -46,7 +46,7 @@ export default function ExploreScreen() {
         <View style={styles.infoCard}>
           <Text style={styles.cardTitle}>Quick Category Shortcuts</Text>
           <Text style={styles.cardBody}>
-            Jump directly to a valid category or check how an unknown route is handled.
+            Jump directly to a valid category, an empty category, or an unknown route.
           </Text>
 
           <View style={styles.linksList}>
@@ -57,6 +57,14 @@ export default function ExploreScreen() {
               style={({ pressed }) => [styles.linkButton, pressed && styles.pressed]}
             >
               <Text style={styles.linkButtonText}>Stationery &amp; Notes (3 items)</Text>
+              <Text style={styles.chevron}>›</Text>
+            </Pressable>
+
+            <Pressable
+              onPress={() => router.push({ pathname: '/category/[id]', params: { id: 'merch' } })}
+              style={({ pressed }) => [styles.linkButton, pressed && styles.pressed]}
+            >
+              <Text style={styles.linkButtonText}>Campus Merch (Empty State)</Text>
               <Text style={styles.chevron}>›</Text>
             </Pressable>
 

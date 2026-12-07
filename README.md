@@ -73,14 +73,34 @@ export type Product = {
 };
 ```
 
+## Assignment 5 — Complete Browsing Experience
+
+- The category screen now renders `categoryProducts` with a **`FlatList`**:
+  `data`, `renderItem={({ item }) => <ProductCard ... />}`, `keyExtractor={(item) => item.id}`,
+  `numColumns={2}` and `columnWrapperStyle` for evenly spaced two-column rows.
+- `ListHeaderComponent` shows the category title and item count.
+- `ListEmptyComponent` explains that a **valid** category has zero products
+  (Campus Merch, `/category/merch`, is intentionally empty).
+- An **unknown** ID (`/category/999`) shows a different full-screen **404 / Category not found**
+  view with a Back to Home button.
+- ADD still only shows the product-specific "coming soon" alert — no cart.
+- Explore shows catalog counts and shortcuts to a valid, an empty and an invalid category.
+
 ## Navigation Flow
 
 ```text
-Root Stack (app/_layout.tsx)
-├── (tabs)  — native tabs, no Stack header
-│   ├── index    (Home)    ── tap category ──┐
-│   └── explore  (Explore) ── shortcut ──────┤
-└── category/[id]  ◄──────────────────────────┘  (pushed on the root Stack, Back returns)
+Root Stack (src/app/_layout.tsx)
+├── (tabs)/_layout.tsx  — native tabs (no Stack header)
+│   ├── index.tsx    Home
+│   │   ├── header + location row + controlled search + "Searching for" preview
+│   │   └── category grid ── tap ──► router.push('/category/[id]')
+│   └── explore.tsx  Explore
+│       └── stats + pickup desk + shortcuts ──► /category/stationery | merch | 999
+└── category/[id].tsx  (pushed on the root Stack, Back returns to tabs)
+    ├── categories.find(...) → undefined  → 404 "Category not found" view
+    └── products.filter(...) → FlatList (2 columns)
+        ├── items  → ProductCard grid, ADD → Alert
+        └── []     → ListEmptyComponent "No products here yet"
 ```
 
 ## Folder Tree
@@ -94,13 +114,34 @@ src/
       index.tsx        # CampusStore Home
       explore.tsx      # Explore (info + route shortcuts)
     category/
-      [id].tsx         # Dynamic category screen
+      [id].tsx         # Dynamic category screen (FlatList + empty/404 states)
   components/
     CategoryCard.tsx   # Reusable category card
     ProductCard.tsx    # Reusable product card with ADD
   data/
     categories.ts      # Category type + campus categories
     products.ts        # Product type + campus products
+```
+
+## TypeScript Models
+
+```ts
+// src/data/categories.ts
+export type Category = { id: string; name: string; image: string };
+
+// src/data/products.ts
+export type Product = {
+  id: string;
+  categoryId: string; // must match a Category.id
+  name: string;
+  price: number;      // numeric; "₹" is added in the UI
+  quantity: string;   // pack size, e.g. "Pack of 5"
+  image: string;
+};
+
+// Component props
+type CategoryCardProps = { category: Category; onPress: (category: Category) => void };
+type ProductCardProps = { product: Product; onAdd: (product: Product) => void };
 ```
 
 ## Run Locally
@@ -123,4 +164,28 @@ Scan the QR code with Expo Go, or press `a` (Android emulator) / `i` (iOS simula
 7. Tap Back → returns to Home with the tabs still visible.
 8. Explore → **Unknown Category (/category/999)** → "Category not found" without a crash.
 9. Open **Stationery & Notes** → only its 3 products appear (no items from other categories).
-10. Tap **ADD** on any product → the alert names that exact product and its price.
+10. Tap **ADD** on any product → the alert names that exact product and its price
+    (on Android/iOS; `Alert.alert` has no effect in a web browser).
+11. Category screens show two cards per row with the title and count above the list.
+12. Explore → **Campus Merch (Empty State)** → "No products here yet" inside the normal layout.
+13. Explore → **Unknown Category** → the separate 404 view; **Back to Home** returns to Home.
+14. Re-check Home search, category grid, tabs and Back after the FlatList refactor.
+
+## Screenshots
+
+| Home | Explore | Category products |
+| --- | --- | --- |
+| ![Home](docs/screenshots/home.jpg) | ![Explore](docs/screenshots/explore.jpg) | ![Category products](docs/screenshots/category-products.jpg) |
+
+| Valid empty category | Invalid category ID |
+| --- | --- |
+| ![Empty category](docs/screenshots/empty-category.jpg) | ![Invalid category](docs/screenshots/invalid-category.jpg) |
+
+_Screenshots taken from the web build at a 375×812 phone viewport._
+
+## Checks
+
+```bash
+npx tsc --noEmit
+npx expo lint
+```
